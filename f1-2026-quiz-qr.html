@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F1 2026 – Regulations & Ecology Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0c;
+    --surface: #161616;
+    --border: #252525;
+    --red: #e8002d;
+    --red-glow: rgba(232,0,45,0.18);
+    --green: #39ff14;
+    --silver: #c8c8d8;
+    --text: #f0f0f0;
+    --muted: #606060;
+    --correct: #39ff14;
+    --wrong: #ff2d55;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 1rem 4rem;
+    overflow-x: hidden;
+  }
+
+  /* ── Top racing stripe ── */
+  .top-stripe {
+    width: 100%;
+    height: 5px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--red) 0px, var(--red) 40px,
+      #fff 40px, #fff 50px,
+      var(--red) 50px, var(--red) 90px,
+      #111 90px, #111 110px
+    );
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%;
+    max-width: 640px;
+    padding: 2.5rem 0 2rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .race-number {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .65rem;
+    font-weight: 700;
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid rgba(232,0,45,.4);
+    border-radius: 3px;
+    padding: .2rem .75rem;
+    margin-bottom: 1.1rem;
+  }
+
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    font-weight: 900;
+    line-height: .95;
+    letter-spacing: -.01em;
+    text-transform: uppercase;
+  }
+  h1 .f1 { color: var(--red); display: block; }
+  h1 .sub { color: #fff; display: block; font-size: 65%; letter-spacing: .03em; }
+  h1 .eco { color: var(--green); display: block; font-size: 50%; letter-spacing: .06em; font-weight: 700; }
+
+  .header-meta {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1.1rem;
+    font-size: .62rem;
+    color: var(--muted);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .header-meta span { display: flex; align-items: center; gap: .35rem; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--red); flex-shrink: 0; }
+
+  /* ── Progress ── */
+  .race-progress {
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 1.75rem;
+  }
+  .lap-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: .6rem;
+  }
+  .lap-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lap-score {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .9rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--green);
+  }
+  .track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .track-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), #ff6b6b);
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+    position: relative;
+  }
+  .track-fill::after {
+    content: '';
+    position: absolute;
+    right: -1px; top: -2px;
+    width: 8px; height: 8px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--red);
+  }
+
+  /* ── Question card ── */
+  .card {
+    width: 100%;
+    max-width: 640px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    animation: slideUp .35s ease;
+    position: relative;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Red left accent bar */
+  .card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+  }
+
+  .card-header {
+    padding: 1.1rem 1.5rem 1.1rem 1.8rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .q-id {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .q-cat {
+    font-size: .58rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    padding: .18rem .6rem;
+    background: rgba(232,0,45,.12);
+    border: 1px solid rgba(232,0,45,.3);
+    border-radius: 2px;
+    color: var(--red);
+  }
+
+  .card-body { padding: 1.75rem 1.5rem 1.5rem 1.8rem; }
+
+  .question-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: .01em;
+    color: #fff;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: .55rem; }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: .8rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: .78rem;
+    text-align: left;
+    transition: border-color .15s, background .15s, transform .15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .opt:hover:not(:disabled) {
+    border-color: var(--red);
+    transform: translateX(3px);
+  }
+  .opt:hover:not(:disabled)::before { opacity: .04; }
+
+  .opt-key {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    color: var(--muted);
+    width: 22px;
+    flex-shrink: 0;
+    transition: color .15s;
+  }
+  .opt:hover:not(:disabled) .opt-key { color: var(--red); }
+
+  .opt.correct { border-color: var(--correct); }
+  .opt.correct::before { background: var(--correct); opacity: .07; }
+  .opt.correct .opt-key { color: var(--correct); }
+
+  .opt.wrong { border-color: var(--wrong); }
+  .opt.wrong::before { background: var(--wrong); opacity: .07; }
+  .opt.wrong .opt-key { color: var(--wrong); }
+
+  .opt.reveal { opacity: .35; }
+  .opt:disabled { cursor: default; }
+
+  /* Explanation */
+  .exp-box {
+    margin-top: 1.1rem;
+    padding: .9rem 1rem;
+    border-left: 3px solid;
+    font-size: .76rem;
+    line-height: 1.7;
+    display: none;
+    animation: fadeIn .3s ease;
+    border-radius: 0 3px 3px 0;
+  }
+  .exp-box.show { display: block; }
+  .exp-box.ok  { border-color: var(--correct); background: rgba(57,255,20,.05); color: #a8f0a0; }
+  .exp-box.ko  { border-color: var(--wrong);   background: rgba(255,45,85,.05); color: #ffa0b0; }
+  .exp-title   { font-family:'Barlow Condensed',sans-serif; font-size:.72rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; margin-bottom:.35rem; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  .next-btn {
+    margin-top: 1.25rem;
+    width: 100%;
+    padding: .85rem;
+    background: var(--red);
+    border: none;
+    border-radius: 3px;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: none;
+    transition: background .15s, transform .15s;
+  }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #c4001f; transform: translateY(-1px); }
+
+  /* ── Results ── */
+  .results {
+    width: 100%;
+    max-width: 640px;
+    display: none;
+    animation: slideUp .5s ease;
+  }
+  .results.show { display: block; }
+
+  .podium-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--red);
+    border-radius: 3px;
+    padding: 2rem 2rem 1.5rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .podium-banner::after {
+    content: 'F1';
+    position: absolute;
+    right: 1rem; top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 6rem; font-weight: 900;
+    color: rgba(232,0,45,.06);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .final-score {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 5.5rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -.02em;
+  }
+  .final-denom { font-size: 2.5rem; color: var(--muted); }
+  .final-label { font-size: .65rem; color: var(--muted); letter-spacing: .2em; text-transform: uppercase; margin-top: .25rem; }
+  .final-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.6rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .04em;
+    color: #fff; margin-top: .5rem;
+  }
+  .final-msg { font-size: .75rem; color: var(--muted); margin-top: .4rem; line-height: 1.6; }
+
+  .res-stats {
+    display: grid; grid-template-columns: repeat(3,1fr);
+    gap: .75rem; margin-bottom: 1.25rem;
+  }
+  .res-stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 3px; padding: 1rem; text-align: center;
+  }
+  .rs-num { font-family:'Barlow Condensed',sans-serif; font-size:1.8rem; font-weight:800; }
+  .rs-lbl { font-size:.58rem; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; margin-top:.2rem; }
+  .ok-col { color: var(--correct); }
+  .ko-col { color: var(--wrong); }
+  .sc-col { color: var(--red); }
+
+  .restart-btn {
+    width: 100%;
+    padding: .9rem;
+    background: transparent;
+    border: 1px solid var(--red);
+    border-radius: 3px;
+    color: var(--red);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .15s;
+    margin-bottom: 2rem;
+  }
+  .restart-btn:hover { background: rgba(232,0,45,.1); }
+
+  /* ── QR Section ── */
+  .qr-section {
+    width: 100%;
+    max-width: 640px;
+    margin-top: 2.5rem;
+  }
+
+  .qr-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-bottom: 1.25rem;
+  }
+  .qr-header .line { flex:1; height:1px; background:var(--border); }
+  .qr-header .qr-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: .72rem; font-weight: 700;
+    letter-spacing: .25em; text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .qr-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.75rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .qr-box {
+    background: #fff;
+    padding: 12px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    box-shadow: 0 0 30px var(--red-glow);
+  }
+
+  .qr-info { flex: 1; min-width: 0; }
+  .qr-info-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .04em;
+    color: #fff; margin-bottom: .5rem;
+  }
+  .qr-info-sub {
+    font-size: .7rem; color: var(--muted);
+    line-height: 1.6; margin-bottom: 1rem;
+  }
+  .qr-url-field {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+  }
+  .qr-url-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: .5rem .7rem;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    outline: none;
+    transition: border-color .15s;
+    min-width: 0;
+  }
+  .qr-url-input:focus { border-color: var(--red); }
+  .qr-gen-btn {
+    padding: .5rem .9rem;
+    background: var(--red);
+    border: none; border-radius: 3px;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800; font-size: .8rem;
+    letter-spacing: .08em; text-transform: uppercase;
+    cursor: pointer; white-space: nowrap;
+    transition: background .15s;
+  }
+  .qr-gen-btn:hover { background: #c4001f; }
+
+  .qr-hint {
+    margin-top: 1rem;
+    padding: .8rem 1rem;
+    background: rgba(57,255,20,.04);
+    border: 1px solid rgba(57,255,20,.15);
+    border-radius: 3px;
+    font-size: .67rem;
+    color: #80d880;
+    line-height: 1.6;
+  }
+  .qr-hint a { color: var(--green); }
+  .qr-hint strong { color: var(--green); }
+
+  /* Download button */
+  .dl-btn {
+    margin-top: .75rem;
+    width: 100%;
+    padding: .6rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: .8rem;
+    letter-spacing: .1em; text-transform: uppercase;
+    cursor: pointer;
+    transition: all .15s;
+    display: none;
+  }
+  .dl-btn.show { display: block; }
+  .dl-btn:hover { border-color: var(--red); color: var(--red); }
+
+  @media (max-width: 520px) {
+    .qr-panel { flex-direction: column; align-items: center; }
+    .qr-info { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-stripe"></div>
+
+<header>
+  <div class="race-number">⬡ Formula 1 · Season 2026</div>
+  <h1>
+    <span class="f1">F1 2026</span>
+    <span class="sub">Regulations</span>
+    <span class="eco">&amp; Ecology</span>
+  </h1>
+  <div class="header-meta">
+    <span><span class="dot"></span>3 Questions</span>
+    <span><span class="dot"></span>English</span>
+    <span><span class="dot"></span>Net Zero 2030</span>
+  </div>
+</header>
+
+<!-- Progress -->
+<div class="race-progress" id="race-progress">
+  <div class="lap-row">
+    <span class="lap-label" id="lap-label">LAP 1 / 3</span>
+    <span class="lap-score" id="lap-score">PTS 0</span>
+  </div>
+  <div class="track"><div class="track-fill" id="track-fill" style="width:33%"></div></div>
+</div>
+
+<!-- Question card -->
+<div class="card" id="quiz-card">
+  <div class="card-header">
+    <span class="q-id" id="q-id">Q01 — 2026 REGS</span>
+    <span class="q-cat" id="q-cat">Fuel</span>
+  </div>
+  <div class="card-body">
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="exp-box" id="exp-box">
+      <div class="exp-title" id="exp-title"></div>
+      <span id="exp-text"></span>
+    </div>
+    <button class="next-btn" id="next-btn">Next →</button>
+  </div>
+</div>
+
+<!-- Results -->
+<div class="results" id="results">
+  <div class="podium-banner">
+    <div class="final-score" id="final-score" style="color:var(--red)">—<span class="final-denom">/3</span></div>
+    <div class="final-label">Final score</div>
+    <div class="final-title" id="final-title"></div>
+    <div class="final-msg" id="final-msg"></div>
+  </div>
+  <div class="res-stats">
+    <div class="res-stat"><div class="rs-num ok-col" id="r-ok">0</div><div class="rs-lbl">Correct</div></div>
+    <div class="res-stat"><div class="rs-num ko-col" id="r-ko">0</div><div class="rs-lbl">Wrong</div></div>
+    <div class="res-stat"><div class="rs-num sc-col" id="r-pct">0%</div><div class="rs-lbl">Score</div></div>
+  </div>
+  <button class="restart-btn" onclick="restart()">↺ Restart Race</button>
+</div>
+
+<!-- QR Code section (always visible) -->
+<div class="qr-section">
+  <div class="qr-header">
+    <div class="line"></div>
+    <span class="qr-title">// Share this quiz via QR Code</span>
+    <div class="line"></div>
+  </div>
+
+  <div class="qr-panel">
+    <div class="qr-box">
+      <canvas id="qr-canvas" width="160" height="160"></canvas>
+    </div>
+    <div class="qr-info">
+      <div class="qr-info-title">Scan &amp; Play</div>
+      <div class="qr-info-sub">Enter your quiz URL below to generate a QR code. Host the HTML file on GitHub Pages, Netlify or any static host — it's free.</div>
+      <div class="qr-url-field">
+        <input class="qr-url-input" id="qr-url-input" type="url"
+               placeholder="https://yoursite.github.io/f1-quiz/"
+               value="https://yoursite.github.io/f1-quiz/" />
+        <button class="qr-gen-btn" onclick="generateQR()">Generate</button>
+      </div>
+      <button class="dl-btn" id="dl-btn" onclick="downloadQR()">↓ Download QR PNG</button>
+    </div>
+  </div>
+
+  <div class="qr-hint">
+    <strong>Free hosting in 2 min:</strong> Go to <a href="https://github.com" target="_blank">github.com</a> → New repository (public) → Upload this HTML file renamed as <code>index.html</code> → Settings → Pages → Branch: main → Save. Your URL: <code>https://[username].github.io/[repo-name]/</code>
+  </div>
+</div>
+
+<script>
+// ── Questions ──────────────────────────────────────────
+const Qs = [
+  {
+    id: "Q01", cat: "Fuel",
+    q: "What type of fuel do F1 cars use starting from the 2026 season?",
+    opts: [
+      "Standard petrol mixed with 10% bio-ethanol (E10)",
+      "100% Advanced Sustainable Fuel from waste, biomass or carbon capture",
+      "Hydrogen fuel cells with zero combustion",
+      "Electric power only — no combustion engine"
+    ],
+    ans: 1,
+    exp: "From 2026, all F1 power units run on 100% Advanced Sustainable Fuel. These fuels are lab-certified and sourced from municipal waste, non-food biomass, or direct carbon capture from the atmosphere — with zero fossil fuel content."
+  },
+  {
+    id: "Q02", cat: "Ecology",
+    q: "By which year does Formula 1 aim to achieve net-zero carbon emissions?",
+    opts: ["2026", "2028", "2030", "2035"],
+    ans: 2,
+    exp: "F1 has set a net-zero carbon target by 2030. The 2026 sustainable fuel switch is one part of a wider plan that also includes renewable-powered paddocks, logistics optimisation, and banning single-use plastics across the entire race operation."
+  },
+  {
+    id: "Q03", cat: "Power Unit",
+    q: "Compared to 2025, how has the electric power contribution changed in the 2026 F1 power unit?",
+    opts: [
+      "It decreased — teams wanted simpler hybrid systems",
+      "It stayed the same at roughly 20% of total power",
+      "It increased to roughly 50% of total power output",
+      "It was removed to save weight"
+    ],
+    ans: 2,
+    exp: "In 2026, the power split moves from roughly 80% ICE / 20% electric to an approximately 50/50 split. The ERS now harvests up to 9 MJ per lap — double the 2025 capacity. This boosted electrification attracted new PU manufacturers Audi and Ford, and convinced Honda to return to F1."
+  }
+];
+
+let cur = 0, score = 0, answered = 0;
+
+function loadQ() {
+  const q = Qs[cur];
+  document.getElementById('lap-label').textContent = `LAP ${cur+1} / ${Qs.length}`;
+  document.getElementById('lap-score').textContent = `PTS ${score}`;
+  document.getElementById('track-fill').style.width = `${((cur+1)/Qs.length)*100}%`;
+  document.getElementById('q-id').textContent = `${q.id} — 2026 REGS`;
+  document.getElementById('q-cat').textContent = q.cat;
+  document.getElementById('q-text').textContent = q.q;
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  ['A','B','C','D'].forEach((k, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-key">${k}</span><span>${q.opts[i]}</span>`;
+    btn.onclick = () => pick(i, q.ans, q.exp);
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('exp-box').className = 'exp-box';
+  document.getElementById('next-btn').className = 'next-btn';
+}
+
+function pick(chosen, correct, exp) {
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach(b => b.disabled = true);
+  answered++;
+
+  const expBox = document.getElementById('exp-box');
+
+  if (chosen === correct) {
+    btns[chosen].classList.add('correct');
+    score++;
+    expBox.className = 'exp-box ok show';
+    document.getElementById('exp-title').textContent = '✓ Correct';
+  } else {
+    btns[chosen].classList.add('wrong');
+    btns[correct].classList.add('correct');
+    expBox.className = 'exp-box ko show';
+    document.getElementById('exp-title').textContent = '✗ Wrong answer';
+  }
+
+  btns.forEach((b, i) => { if (i !== chosen && i !== correct) b.classList.add('reveal'); });
+  document.getElementById('exp-text').textContent = exp;
+  document.getElementById('lap-score').textContent = `PTS ${score}`;
+
+  const nb = document.getElementById('next-btn');
+  nb.textContent = cur < Qs.length - 1 ? 'Next Question →' : 'See Results →';
+  nb.className = 'next-btn show';
+}
+
+document.getElementById('next-btn').onclick = () => {
+  cur++;
+  if (cur < Qs.length) {
+    const card = document.getElementById('quiz-card');
+    card.style.animation = 'none';
+    requestAnimationFrame(() => { card.style.animation = ''; loadQ(); });
+  } else {
+    showResults();
+  }
+};
+
+function showResults() {
+  document.getElementById('race-progress').style.opacity = '.4';
+  document.getElementById('quiz-card').style.display = 'none';
+
+  const pct = Math.round((score / Qs.length) * 100);
+  const scoreEl = document.getElementById('final-score');
+  scoreEl.innerHTML = `${score}<span class="final-denom">/3</span>`;
+  scoreEl.style.color = pct === 100 ? 'var(--correct)' : pct >= 66 ? '#ffc832' : 'var(--wrong)';
+
+  document.getElementById('r-ok').textContent = score;
+  document.getElementById('r-ko').textContent = Qs.length - score;
+  document.getElementById('r-pct').textContent = pct + '%';
+
+  const titles = ['Back to the Pits 🔧', 'Points Finish! 📈', 'Podium! 🥈', 'Pole Position! 🏆'];
+  const msgs   = [
+    'Keep studying the 2026 regs — the season has just started.',
+    'Solid knowledge, one miss keeps you off the podium.',
+    'Strong result! Nearly perfect on F1\'s green revolution.',
+    'Perfect score! You clearly follow F1\'s sustainability agenda closely.'
+  ];
+  document.getElementById('final-title').textContent = titles[score];
+  document.getElementById('final-msg').textContent   = msgs[score];
+
+  document.getElementById('results').className = 'results show';
+}
+
+function restart() {
+  cur = 0; score = 0; answered = 0;
+  document.getElementById('race-progress').style.opacity = '1';
+  document.getElementById('quiz-card').style.display = 'block';
+  document.getElementById('results').className = 'results';
+  const card = document.getElementById('quiz-card');
+  card.style.animation = 'none';
+  requestAnimationFrame(() => { card.style.animation = ''; loadQ(); });
+}
+
+// ── QR Code generator (pure canvas, no library) ──────────
+// Reed-Solomon + QR matrix generation (version 1, alphanumeric/byte mode)
+// Lightweight implementation for URLs
+
+function generateQR() {
+  const url = document.getElementById('qr-url-input').value.trim() || 'https://yoursite.github.io/f1-quiz/';
+  drawQR(url);
+  document.getElementById('dl-btn').className = 'dl-btn show';
+}
+
+// Full QR code generator using the qrcodegen library approach via inline script
+function drawQR(text) {
+  // We use a simple QR generation algorithm
+  // For simplicity, we encode using a compact pure-JS QR implementation
+
+  const canvas = document.getElementById('qr-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Use the QR generation algorithm
+  const qr = createQRCode(text);
+  if (!qr) {
+    // Fallback: show text
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 160, 160);
+    ctx.fillStyle = '#000';
+    ctx.font = '10px monospace';
+    ctx.fillText('Error generating QR', 5, 80);
+    return;
+  }
+
+  const size = qr.length;
+  const canvasSize = 160;
+  const moduleSize = Math.floor(canvasSize / (size + 8));
+  const offset = Math.floor((canvasSize - moduleSize * size) / 2);
+
+  canvas.width = canvasSize;
+  canvas.height = canvasSize;
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+  ctx.fillStyle = '#000000';
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (qr[r][c]) {
+        ctx.fillRect(offset + c * moduleSize, offset + r * moduleSize, moduleSize, moduleSize);
+      }
+    }
+  }
+}
+
+function downloadQR() {
+  const canvas = document.getElementById('qr-canvas');
+  const link = document.createElement('a');
+  link.download = 'qr-f1-quiz.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// ── Pure JS QR Code generator ──────────────────────────
+// Implements QR Code generation (byte mode, error correction L)
+// Based on the QR code specification
+function createQRCode(text) {
+  try {
+    // Convert text to bytes
+    const data = [];
+    for (let i = 0; i < text.length; i++) data.push(text.charCodeAt(i) & 0xFF);
+
+    // Find minimum version
+    const capacities = [17,32,53,78,106,134,154,192,230,271,321,367,425,458,520,586,644,718,792,858];
+    let version = 1;
+    for (let v = 0; v < capacities.length; v++) {
+      if (data.length <= capacities[v]) { version = v + 1; break; }
+    }
+    if (data.length > capacities[capacities.length - 1]) return null;
+
+    return qrEncode(text, version);
+  } catch(e) { return null; }
+}
+
+function qrEncode(text, version) {
+  // Build data bits (byte mode, ECC level L)
+  const bytes = [];
+  for (let i = 0; i < text.length; i++) bytes.push(text.charCodeAt(i) & 0xFF);
+
+  let bits = [];
+  // Mode indicator: byte = 0100
+  bits.push(0,1,0,0);
+  // Character count (8 bits for versions 1-9)
+  const len = bytes.length;
+  for (let i = 7; i >= 0; i--) bits.push((len >> i) & 1);
+  // Data
+  for (const b of bytes) {
+    for (let i = 7; i >= 0; i--) bits.push((b >> i) & 1);
+  }
+  // Terminator
+  for (let i = 0; i < 4 && bits.length < totalDataBits(version); i++) bits.push(0);
+  // Pad to byte boundary
+  while (bits.length % 8 !== 0) bits.push(0);
+  // Pad bytes
+  const padBytes = [0xEC, 0x11];
+  let pi = 0;
+  while (bits.length < totalDataBits(version)) {
+    const pb = padBytes[pi % 2];
+    for (let i = 7; i >= 0; i--) bits.push((pb >> i) & 1);
+    pi++;
+  }
+
+  // ECC
+  const dataBytes = bitsToBytes(bits);
+  const eccBytes = rsEncode(dataBytes, eccCodewords(version));
+  const allBytes = dataBytes.concat(eccBytes);
+  const allBits = bytesToBits(allBytes);
+
+  // Build matrix
+  const size = version * 4 + 17;
+  const mat = Array.from({length: size}, () => new Array(size).fill(null));
+  const func = Array.from({length: size}, () => new Array(size).fill(false));
+
+  // Finder patterns
+  placeFinderPattern(mat, func, 0, 0);
+  placeFinderPattern(mat, func, 0, size - 7);
+  placeFinderPattern(mat, func, size - 7, 0);
+
+  // Separators (already handled by finder)
+  // Timing patterns
+  for (let i = 8; i < size - 8; i++) {
+    if (!func[6][i]) { mat[6][i] = i % 2 === 0 ? 1 : 0; func[6][i] = true; }
+    if (!func[i][6]) { mat[i][6] = i % 2 === 0 ? 1 : 0; func[i][6] = true; }
+  }
+
+  // Dark module
+  mat[size - 8][8] = 1; func[size - 8][8] = true;
+
+  // Alignment patterns
+  if (version >= 2) {
+    const pos = alignmentPositions(version);
+    for (const r of pos) {
+      for (const c of pos) {
+        if (!func[r][c]) placeAlignmentPattern(mat, func, r, c);
+      }
+    }
+  }
+
+  // Format info placeholder
+  for (let i = 0; i <= 8; i++) {
+    if (!func[8][i]) { mat[8][i] = 0; func[8][i] = true; }
+    if (!func[i][8]) { mat[i][8] = 0; func[i][8] = true; }
+    if (i < 8 && !func[8][size-1-i]) { mat[8][size-1-i] = 0; func[8][size-1-i] = true; }
+    if (i < 8 && !func[size-1-i][8]) { mat[size-1-i][8] = 0; func[size-1-i][8] = true; }
+  }
+
+  // Place data bits
+  let bi = 0;
+  let up = true;
+  for (let col = size - 1; col >= 1; col -= 2) {
+    if (col === 6) col = 5;
+    for (let i = 0; i < size; i++) {
+      const row = up ? size - 1 - i : i;
+      for (let dx = 0; dx < 2; dx++) {
+        const c = col - dx;
+        if (!func[row][c]) {
+          mat[row][c] = bi < allBits.length ? allBits[bi++] : 0;
+        }
+      }
+    }
+    up = !up;
+  }
+
+  // Apply best mask (mask 0: (row+col)%2==0)
+  const bestMask = chooseMask(mat, func, size);
+  applyMask(mat, func, size, bestMask);
+  placeFormatInfo(mat, func, size, 1, bestMask); // ECC level L = 01
+
+  // Convert to boolean matrix
+  return mat.map(row => row.map(v => v === 1));
+}
+
+function totalDataBits(v) {
+  const cw = [19,34,55,80,108,136,156,194,232,274,324,370,428,461,523,589,647,721,795,861];
+  return (cw[v-1] - eccCodewords(v)) * 8;
+}
+function eccCodewords(v) {
+  const ec = [7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28];
+  return ec[v-1];
+}
+function bitsToBytes(bits) {
+  const bytes = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let b = 0;
+    for (let j = 0; j < 8; j++) b = (b << 1) | (bits[i+j] || 0);
+    bytes.push(b);
+  }
+  return bytes;
+}
+function bytesToBits(bytes) {
+  const bits = [];
+  for (const b of bytes) for (let i = 7; i >= 0; i--) bits.push((b >> i) & 1);
+  return bits;
+}
+
+function placeFinderPattern(mat, func, row, col) {
+  for (let r = -1; r <= 7; r++) {
+    for (let c = -1; c <= 7; c++) {
+      const R = row + r, C = col + c;
+      if (R < 0 || R >= mat.length || C < 0 || C >= mat.length) continue;
+      const isPattern = (r >= 0 && r <= 6 && c >= 0 && c <= 6) &&
+        (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+      mat[R][C] = (r === -1 || r === 7 || c === -1 || c === 7) ? 0 : (isPattern ? 1 : 0);
+      func[R][C] = true;
+    }
+  }
+}
+
+function placeAlignmentPattern(mat, func, row, col) {
+  for (let r = -2; r <= 2; r++) {
+    for (let c = -2; c <= 2; c++) {
+      const v = (Math.abs(r) === 2 || Math.abs(c) === 2) ? 1 :
+                (r === 0 && c === 0) ? 1 : 0;
+      mat[row+r][col+c] = v;
+      func[row+r][col+c] = true;
+    }
+  }
+}
+
+function alignmentPositions(version) {
+  const table = {2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+  return table[version] || [6];
+}
+
+function rsEncode(data, nEcc) {
+  const GEN = rsGenerator(nEcc);
+  let rem = data.slice();
+  for (let i = 0; i < nEcc; i++) rem.push(0);
+  for (let i = 0; i < data.length; i++) {
+    const factor = rem[i];
+    if (factor !== 0) {
+      for (let j = 0; j <= nEcc; j++) rem[i+j] ^= gfMul(GEN[j], factor);
+    }
+  }
+  return rem.slice(data.length);
+}
+
+const GF_EXP = new Array(512), GF_LOG = new Array(256);
+(function initGF() {
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    GF_EXP[i] = x; GF_LOG[x] = i;
+    x <<= 1; if (x & 256) x ^= 285;
+  }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+})();
+
+function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+
+function rsGenerator(degree) {
+  let g = [1];
+  for (let i = 0; i < degree; i++) {
+    g = gfPolyMul(g, [1, GF_EXP[i]]);
+  }
+  return g;
+}
+
+function gfPolyMul(p, q) {
+  const r = new Array(p.length + q.length - 1).fill(0);
+  for (let i = 0; i < p.length; i++)
+    for (let j = 0; j < q.length; j++)
+      r[i+j] ^= gfMul(p[i], q[j]);
+  return r;
+}
+
+function chooseMask(mat, func, size) {
+  let bestMask = 0, bestPenalty = Infinity;
+  for (let mask = 0; mask < 8; mask++) {
+    const m = mat.map(r => r.slice());
+    applyMask(m, func, size, mask);
+    const p = calcPenalty(m, size);
+    if (p < bestPenalty) { bestPenalty = p; bestMask = mask; }
+  }
+  return bestMask;
+}
+
+function applyMask(mat, func, size, mask) {
+  const cond = [
+    (r,c) => (r+c)%2===0,
+    (r,c) => r%2===0,
+    (r,c) => c%3===0,
+    (r,c) => (r+c)%3===0,
+    (r,c) => (Math.floor(r/2)+Math.floor(c/3))%2===0,
+    (r,c) => r*c%2+r*c%3===0,
+    (r,c) => (r*c%2+r*c%3)%2===0,
+    (r,c) => ((r+c)%2+r*c%3)%2===0
+  ];
+  for (let r = 0; r < size; r++)
+    for (let c = 0; c < size; c++)
+      if (!func[r][c] && cond[mask](r,c)) mat[r][c] ^= 1;
+}
+
+function calcPenalty(mat, size) {
+  let p = 0;
+  // Rule 1: consecutive same color
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size - 4; c++) {
+      let v = mat[r][c];
+      if (mat[r][c+1]===v&&mat[r][c+2]===v&&mat[r][c+3]===v&&mat[r][c+4]===v) p+=3;
+    }
+    for (let c = 0; c < size - 4; c++) {
+      let v = mat[c][r];
+      if (mat[c+1][r]===v&&mat[c+2][r]===v&&mat[c+3][r]===v&&mat[c+4][r]===v) p+=3;
+    }
+  }
+  return p;
+}
+
+function placeFormatInfo(mat, func, size, eccLevel, mask) {
+  // Format bits: ECC level L=01, mask pattern
+  const format = (eccLevel << 3) | mask;
+  // Calculate format error correction (BCH)
+  let d = format << 10;
+  for (let i = 14; i >= 10; i--) { if ((d >> i) & 1) d ^= (0x537 << (i - 10)); }
+  const full = ((format << 10) | d) ^ 0x5412;
+
+  const positions = [
+    [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]],
+    [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]]
+  ];
+  for (let i = 0; i < 15; i++) {
+    const bit = (full >> (14-i)) & 1;
+    for (const pos of positions) { mat[pos[i][0]][pos[i][1]] = bit; }
+  }
+}
+
+// ── Init ──────────────────────────────────────────────
+loadQ();
+// Draw default QR on load
+window.addEventListener('load', () => {
+  const input = document.getElementById('qr-url-input');
+  drawQR(input.value.trim());
+  document.getElementById('dl-btn').className = 'dl-btn show';
+});
+</script>
+</body>
+</html>
